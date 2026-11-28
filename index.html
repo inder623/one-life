@@ -173,8 +173,10 @@
     <div id="screen-safety" class="screen"><header class="sub-header"><button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button><h2>Safety Guard</h2><div style="width:24px;"></div></header><div style="padding:20px; text-align:center;">Safety Guard Coming Soon...</div></div>
     <div id="screen-document" class="screen"><header class="sub-header"><button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button><h2>Document Assistant</h2><div style="width:24px;"></div></header><div style="padding:20px; text-align:center;">Document Module Coming Soon...</div></div>
 
-    <script>
-        // API Key सेव करने का फंक्शन
+    <!-- Google की नई सबसे भरोसेमंद लाइब्रेरी जोड़ी गई है -->
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
         function saveApiKey() {
             const key = document.getElementById('api-key-input').value.trim();
             if (key) {
@@ -185,7 +187,6 @@
             }
         }
 
-        // पेज लोड होने पर पुरानी Key दिखाओ
         window.onload = () => { 
             navigate('home'); 
             const savedKey = localStorage.getItem('geminiApiKey');
@@ -200,13 +201,11 @@
             if (target) target.classList.add('active');
         }
 
-        // ==== असली AI (Gemini) वाला फंक्शन ====
         async function sendMessage() {
             const inputField = document.getElementById('chat-input');
             const messageText = inputField.value.trim();
             if (messageText === "") return;
 
-            // Key चेक करें
             const API_KEY = localStorage.getItem('geminiApiKey');
             if (!API_KEY) {
                 alert("कृपया पहले Settings में जाकर अपनी API Key डालें!");
@@ -223,25 +222,20 @@
             chatBox.scrollTop = chatBox.scrollHeight;
 
             try {
-                // सही मॉडल और सही URL
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: messageText }] }] })
-                });
+                // Google की ऑफिशियल लाइब्रेरी का इस्तेमाल (AQ Key यहाँ 100% काम करेगी)
+                const genAI = new GoogleGenerativeAI(API_KEY);
+                const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+                
+                const result = await model.generateContent(messageText);
+                const response = await result.response;
+                const text = response.text();
 
-                const data = await response.json();
                 document.getElementById(loadingId).remove();
-
-                if (data.candidates && data.candidates[0].content.parts[0].text) {
-                    const aiReply = data.candidates[0].content.parts[0].text;
-                    chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>${aiReply}</p></div>`);
-                } else {
-                    chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>माफ करें, मैं समझ नहीं पाया।</p></div>`);
-                }
+                chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>${text}</p></div>`);
             } catch (error) {
                 document.getElementById(loadingId).remove();
-                chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>इंटरनेट या API में कोई दिक्कत है।</p></div>`);
+                console.error(error);
+                chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>माफ करें, AI से जवाब नहीं मिला। कृपया अपनी Key चेक करें या इंटरनेट देखें।</p></div>`);
             }
             chatBox.scrollTop = chatBox.scrollHeight;
         }
@@ -254,7 +248,6 @@
             }
         }
 
-        // Tasks Logic
         let tasks = JSON.parse(localStorage.getItem('oneLifeTasks')) || [];
         function renderTasks() {
             const taskList = document.getElementById('task-list');
@@ -301,7 +294,6 @@
             document.body.classList.add('dark-mode');
         }
 
-        // Voice Logic
         const micBtn = document.getElementById('mic-btn');
         const voiceStatus = document.getElementById('voice-status');
         const voiceTextDiv = document.getElementById('voice-text');
@@ -337,7 +329,6 @@
             }
         }
 
-        // PWA Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('service-worker.js')
@@ -348,3 +339,7 @@
     </script>
 </body>
 </html>
+
+
+
+   
