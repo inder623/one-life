@@ -1,0 +1,16 @@
+{
+  "name": "ONE LIFE",
+  "short_name": "ONE LIFE",
+  "description": "World's Universal Free AI Personal Assistant App",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#4A90E2",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
