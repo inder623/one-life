@@ -175,23 +175,52 @@
             if (target) target.classList.add('active');
         }
 
-        function sendMessage() {
+        // ==== असली AI (Gemini) वाला फंक्शन ====
+        async function sendMessage() {
             const inputField = document.getElementById('chat-input');
             const messageText = inputField.value.trim();
             if (messageText === "") return;
             const chatBox = document.getElementById('chat-box');
+            
+            // 1. यूज़र का मैसेज जोड़ो
             chatBox.insertAdjacentHTML('beforeend', `<div class="message user-message"><p>${messageText}</p></div>`);
             inputField.value = "";
             chatBox.scrollTop = chatBox.scrollHeight;
             
-            setTimeout(() => {
-                let aiReply = "मैं अभी सीख रहा हूँ। जल्द ही मैं आपके सवालों के सटीक जवाब दूँगा!";
-                const lowerMsg = messageText.toLowerCase();
-                if (lowerMsg.includes("hello") || lowerMsg.includes("hi") || lowerMsg.includes("नमस्ते")) aiReply = "नमस्ते! आप कैसे हैं?";
-                else if (lowerMsg.includes("नाम") || lowerMsg.includes("name")) aiReply = "मेरा नाम ONE LIFE है। मैं आपका मददगार AI हूँ।";
-                chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>${aiReply}</p></div>`);
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }, 1000);
+            // 2. लोडिंग मैसेज दिखाओ
+            const loadingId = 'loading-' + Date.now();
+            chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message" id="${loadingId}"><p>सोच रहा हूँ...</p></div>`);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                // 3. असली AI (Gemini) को कॉल करो
+                // यहाँ अपनी API Key पेस्ट करें
+                const API_KEY = "const API_KEY = "YOUR_API_KEY_HERE";
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: messageText }] }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                // 4. लोडिंग मैसेज हटाओ
+                document.getElementById(loadingId).remove();
+
+                // 5. AI का जवाब दिखाओ
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const aiReply = data.candidates[0].content.parts[0].text;
+                    chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>${aiReply}</p></div>`);
+                } else {
+                    chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>माफ करें, मैं समझ नहीं पाया।</p></div>`);
+                }
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatBox.insertAdjacentHTML('beforeend', `<div class="message ai-message"><p>इंटरनेट या API में कोई दिक्कत है।</p></div>`);
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
 
         document.getElementById('chat-input').addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
@@ -202,7 +231,7 @@
             }
         }
 
-        // Tasks Logic (Fixed)
+        // Tasks Logic
         let tasks = JSON.parse(localStorage.getItem('oneLifeTasks')) || [];
         function renderTasks() {
             const taskList = document.getElementById('task-list');
@@ -211,13 +240,10 @@
                 const li = document.createElement('li');
                 li.className = 'task-item';
                 li.innerHTML = `<span>${task}</span>`;
-                
                 const delBtn = document.createElement('button');
                 delBtn.className = 'delete-task';
                 delBtn.innerHTML = '<i class="fas fa-trash"></i>';
-                // यहाँ डिलीट बटन को क्लिक इवेंट सीधे दिया गया है ताकि वह काम करे
                 delBtn.onclick = function() { deleteTask(index); };
-                
                 li.appendChild(delBtn);
                 taskList.appendChild(li);
             });
@@ -252,6 +278,7 @@
             document.body.classList.add('dark-mode');
         }
 
+        // Voice Logic
         const micBtn = document.getElementById('mic-btn');
         const voiceStatus = document.getElementById('voice-status');
         const voiceTextDiv = document.getElementById('voice-text');
@@ -270,7 +297,7 @@
                 micBtn.classList.remove('listening');
                 speakText("आपने कहा: " + transcript);
             };
-            recognition.onerror = () => { voiceStatus.innerText = "माइक की अनुमति नहीं मिली (Local file में माइक नहीं चलता, इसे Live करें)।"; micBtn.classList.remove('listening'); };
+            recognition.onerror = () => { voiceStatus.innerText = "माइक की अनुमति नहीं मिली।"; micBtn.classList.remove('listening'); };
             recognition.onend = () => { micBtn.classList.remove('listening'); if(voiceStatus.innerText === "सुन रहा हूँ... बोलिए") voiceStatus.innerText = "बोलने के लिए माइक दबाएं"; };
         } else {
             voiceStatus.innerText = "आपका ब्राउज़र वॉइस सपोर्ट नहीं करता।";
@@ -289,6 +316,7 @@
 
         window.onload = () => { navigate('home'); };
 
+        // PWA Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('service-worker.js')
