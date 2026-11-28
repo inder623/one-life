@@ -146,7 +146,6 @@
             <div style="width:24px;"></div>
         </header>
         <div class="settings-container">
-            <!-- API Key डालने का नया बॉक्स -->
             <div class="setting-item" style="flex-direction: column; align-items: flex-start;">
                 <span>🔑 Google Gemini API Key</span>
                 <input type="text" id="api-key-input" placeholder="यहाँ अपनी API Key पेस्ट करें" style="margin-top: 5px;">
@@ -222,7 +221,8 @@
             chatBox.scrollTop = chatBox.scrollHeight;
 
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`, {
+                // यहाँ मॉडल को 'gemini-1.5-flash' कर दिया गया है
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: messageText }] }] })
