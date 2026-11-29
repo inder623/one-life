@@ -145,7 +145,7 @@
                     await signInWithEmailAndPassword(auth, email, password);
                 } else {
                     currentUserName = name;
-                    localStorage.setItem('chatUserName', name);
+                 currentUserName = localStorage.getItem('chatUserName') || user.email.split('@')[0]; , name);
                     await createUserWithEmailAndPassword(auth, email, password);
                 }
             } catch (error) {
