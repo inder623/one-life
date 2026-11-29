@@ -72,11 +72,11 @@
         input:checked + .slider:before { transform: translateX(22px); }
         .app-info { text-align: center; margin-top: 30px; color: var(--text-light); font-size: 13px; }
         
-        /* Translate के लिए नया डिज़ाइन */
-        .translate-container { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
-        .translate-container textarea { width: 100%; height: 100px; padding: 15px; border-radius: var(--border-radius); border: 1px solid #ddd; background-color: var(--card-bg); color: var(--text-color); font-size: 15px; outline: none; resize: none; box-shadow: var(--shadow); }
-        .translate-btn { background-color: var(--primary-color); color: white; border: none; padding: 15px; border-radius: var(--border-radius); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(74, 144, 226, 0.4); }
-        .translate-output { background-color: var(--card-bg); padding: 15px; border-radius: var(--border-radius); min-height: 100px; border: 1px solid #ddd; font-size: 15px; line-height: 1.4; box-shadow: var(--shadow); white-space: pre-wrap; }
+        /* Translate और Safety Guard के लिए डिज़ाइन */
+        .action-container { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .action-container textarea { width: 100%; height: 120px; padding: 15px; border-radius: var(--border-radius); border: 1px solid #ddd; background-color: var(--card-bg); color: var(--text-color); font-size: 15px; outline: none; resize: none; box-shadow: var(--shadow); }
+        .action-btn { background-color: var(--primary-color); color: white; border: none; padding: 15px; border-radius: var(--border-radius); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(74, 144, 226, 0.4); }
+        .action-output { background-color: var(--card-bg); padding: 15px; border-radius: var(--border-radius); min-height: 100px; border: 1px solid #ddd; font-size: 15px; line-height: 1.4; box-shadow: var(--shadow); white-space: pre-wrap; }
     </style>
 </head>
 <body>
@@ -172,15 +172,28 @@
             <h2>Translate</h2>
             <div style="width:24px;"></div>
         </header>
-        <div class="translate-container">
+        <div class="action-container">
             <textarea id="translate-input" placeholder="यहाँ कुछ लिखें (हिंदी या अंग्रेजी)..."></textarea>
-            <button class="translate-btn" onclick="translateText()">Translate (अनुवाद करें)</button>
-            <div class="translate-output" id="translate-output">यहाँ अनुवाद दिखेगा...</div>
+            <button class="action-btn" onclick="translateText()">Translate (अनुवाद करें)</button>
+            <div class="action-output" id="translate-output">यहाँ अनुवाद दिखेगा...</div>
+        </div>
+    </div>
+
+    <!-- Safety Guard स्क्रीन जोड़ दी गई है -->
+    <div id="screen-safety" class="screen">
+        <header class="sub-header">
+            <button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button>
+            <h2>Safety Guard</h2>
+            <div style="width:24px;"></div>
+        </header>
+        <div class="action-container">
+            <textarea id="safety-input" placeholder="कोई भी संदिग्ध मैसेज या लिंक यहाँ पेस्ट करें..."></textarea>
+            <button class="action-btn" style="background-color: #E74C3C;" onclick="checkSafety()">Check Safety (जाँच करें)</button>
+            <div class="action-output" id="safety-output">AI यहाँ बताएगा कि यह सुरक्षित है या स्कैम...</div>
         </div>
     </div>
 
     <div id="screen-camera" class="screen"><header class="sub-header"><button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button><h2>AI Camera</h2><div style="width:24px;"></div></header><div style="padding:20px; text-align:center;">Coming Soon...</div></div>
-    <div id="screen-safety" class="screen"><header class="sub-header"><button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button><h2>Safety Guard</h2><div style="width:24px;"></div></header><div style="padding:20px; text-align:center;">Coming Soon...</div></div>
     <div id="screen-document" class="screen"><header class="sub-header"><button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button><h2>Document</h2><div style="width:24px;"></div></header><div style="padding:20px; text-align:center;">Coming Soon...</div></div>
 
     <script>
@@ -255,7 +268,32 @@
 
                 outputBox.innerHTML = translated;
             } catch (error) {
-                outputBox.innerHTML = "माफ करें, अनुवाद नहीं हो पाया।";
+                outputBox.innerHTML = "माफ करें, अनुवाद नहीं हो पाया। (कृपया 45 सेकंड बाद ट्राई करें)";
+            }
+        }
+
+        // ==== Safety Guard फंक्शन ====
+        async function checkSafety() {
+            const input = document.getElementById('safety-input').value.trim();
+            const outputBox = document.getElementById('safety-output');
+            
+            if (input === "") {
+                alert("कृपया पहले कोई मैसेज या लिंक पेस्ट करें!");
+                return;
+            }
+
+            outputBox.innerHTML = "जाँच हो रही है...";
+
+            try {
+                // AI को बोलेंगे कि वह इस मैसेज/लिंक को स्कैम के लिए चेक करे
+                const prompt = `Act as a cybersecurity expert. Analyze the following message or link for scams, phishing, or fraud. Give a clear warning in Hindi if it is dangerous, or say it looks safe (but warn that no link is 100% safe). Keep it short and simple: "${input}"`;
+                
+                const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+                const result = await response.text();
+
+                outputBox.innerHTML = result;
+            } catch (error) {
+                outputBox.innerHTML = "माफ करें, जाँच नहीं हो पाई। (कृपया 45 सेकंड बाद ट्राई करें)";
             }
         }
 
