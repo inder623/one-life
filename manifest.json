@@ -1,11 +1,15 @@
-
 {
-  "name": "ONE LIFE",
+  "name": "ONE LIFE - AI Assistant",
   "short_name": "ONE LIFE",
-  "description": "World's Universal Free AI Personal Assistant App",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#f4f7f6",
   "theme_color": "#4A90E2",
-  "icons": []
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/8649/8649600.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
