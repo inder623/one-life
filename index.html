@@ -1,5 +1,357 @@
-<!DOCTYP document.getElementById('email').value;
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <link rel="manifest" href="manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ONE LIFE Chat & AI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        :root { --primary: #075E54; --secondary: #128C7E; --accent: #25D366; --bg: #E5DDD5; --chat-bg: #EFEAE2; --text: #333; --white: #fff; --border: #ddd; }
+        body { background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; justify-content: center; }
+        
+        .app-container { width: 100%; max-width: 500px; height: 100%; background-color: var(--white); display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        
+        /* Auth Screen */
+        #login-screen { padding: 40px 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; background-color: var(--white); }
+        #login-screen h1 { color: var(--primary); margin-bottom: 10px; font-size: 28px; }
+        #login-screen p { color: #666; margin-bottom: 30px; text-align: center; }
+        .input-group { width: 100%; margin-bottom: 15px; }
+        .input-group input { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; }
+        .btn { width: 100%; padding: 15px; background-color: var(--primary); color: var(--white); border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .toggle-auth { margin-top: 20px; color: var(--secondary); cursor: pointer; font-size: 14px; font-weight: bold; }
+
+        /* Main Screen (Tabs) */
+        #main-screen { display: none; flex-direction: column; height: 100%; background-color: var(--white); }
+        .header { background-color: var(--primary); color: var(--white); padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .header h2 { font-size: 18px; font-weight: 500; }
+        .logout-btn { background: none; border: none; color: var(--white); font-size: 18px; cursor: pointer; }
+        
+        .tab-content { flex: 1; overflow-y: auto; display: none; padding-bottom: 70px; }
+        .tab-content.active { display: block; }
+        
+        .user-list { list-style: none; }
+        .user-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; }
+        .user-avatar { width: 45px; height: 45px; background-color: var(--secondary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 15px; }
+        .user-info h3 { font-size: 16px; margin-bottom: 3px; }
+        
+        .grid-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px; }
+        .menu-card { background-color: var(--white); border: 1px solid #ddd; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .menu-card i { font-size: 28px; color: var(--primary); }
+        .menu-card span { font-size: 14px; font-weight: bold; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: absolute; bottom: 0; width: 100%; background: var(--white); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 10;}
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #777; cursor: pointer; font-size: 12px; gap: 5px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 20px; }
+
+        /* Chat Screen */
+        #chat-screen { display: none; flex-direction: column; height: 100%; background-color: var(--chat-bg); position: absolute; top: 0; left: 0; width: 100%; z-index: 100; }
+        .chat-header { background-color: var(--primary); color: var(--white); padding: 15px; display: flex; align-items: center; gap: 15px; }
+        .chat-header button { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); }
+        .message { max-width: 80%; padding: 10px 15px; border-radius: 8px; font-size: 15px; word-wrap: break-word; }
+        .message.sent { background-color: #DCF8C6; align-self: flex-end; border-top-right-radius: 0; }
+        .message.received { background-color: var(--white); align-self: flex-start; border-top-left-radius: 0; }
+        .input-area { background-color: #f0f0f0; padding: 10px; display: flex; gap: 10px; }
+        .input-area input { flex: 1; padding: 12px; border: none; border-radius: 20px; font-size: 15px; outline: none; }
+        .send-btn { background-color: var(--primary); color: var(--white); border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+        /* AI Tools */
+        .ai-tool-screen { display: none; padding: 20px; height: calc(100% - 60px); overflow-y: auto; position: absolute; top: 0; left: 0; width: 100%; background: var(--white); z-index: 50; }
+        .ai-tool-screen textarea { width: 100%; height: 120px; padding: 15px; border-radius: 10px; border: 1px solid #ddd; font-size: 15px; margin-bottom: 15px; resize: none; }
+        .ai-btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
+        .ai-output { background: #f9f9f9; padding: 15px; border-radius: 10px; border: 1px solid #ddd; min-height: 100px; white-space: pre-wrap; }
+        #camera-video { width: 100%; max-height: 300px; border-radius: 10px; background: #000; display: none; margin-bottom: 10px; }
+        .camera-preview { width: 100%; max-height: 300px; border-radius: 10px; display: none; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Auth Screen -->
+        <div id="login-screen">
+            <i class="fas fa-comments" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h1>ONE LIFE APP</h1>
+            <p id="auth-msg">अपना अकाउंट बनाएं या लॉगिन करें</p>
+            <div class="input-group" id="name-group">
+                <input type="text" id="username" placeholder="आपका नाम (Name)">
+            </div>
+            <div class="input-group">
+                <input type="email" id="email" placeholder="ईमेल (Email)">
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="पासवर्ड (Password)">
+            </div>
+            <button class="btn" id="auth-btn" onclick="handleAuth()">Sign Up (नया अकाउंट)</button>
+            <div class="toggle-auth" id="toggle-text" onclick="toggleAuthMode()">पहले से अकाउंट है? लॉगिन करें</div>
+        </div>
+
+        <!-- Main Screen with Tabs -->
+        <div id="main-screen">
+            <div class="header">
+                <h2>ONE LIFE</h2>
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+
+            <!-- Tab 1: Users Chat -->
+            <div id="tab-users" class="tab-content active">
+                <ul class="user-list" id="users-list">
+                    <li style="padding:20px; text-align:center; color:#777;">लोड हो रहा है...</li>
+                </ul>
+            </div>
+
+            <!-- Tab 2: AI Tools -->
+            <div id="tab-ai" class="tab-content">
+                <div class="grid-menu">
+                    <div class="menu-card" onclick="openAiTool('aichat')"><i class="fas fa-robot"></i><span>AI Chat</span></div>
+                    <div class="menu-card" onclick="openAiTool('camera')"><i class="fas fa-camera"></i><span>AI Camera</span></div>
+                    <div class="menu-card" onclick="openAiTool('translate')"><i class="fas fa-language"></i><span>Translate</span></div>
+                    <div class="menu-card" onclick="openAiTool('safety')"><i class="fas fa-shield-alt"></i><span>Safety Guard</span></div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('users', this)"><i class="fas fa-comments"></i> Chats</div>
+                <div class="nav-item" onclick="switchTab('ai', this)"><i class="fas fa-magic"></i> AI Tools</div>
+            </div>
+        </div>
+
+        <!-- Personal Chat Screen -->
+        <div id="chat-screen">
+            <div class="chat-header">
+                <button onclick="closeChat()"><i class="fas fa-arrow-left"></i></button>
+                <h2 id="chat-with-name" style="font-size:16px;">Chat</h2>
+            </div>
+            <div class="chat-box" id="chat-box"></div>
+            <div class="input-area">
+                <input type="text" id="msg-input" placeholder="मैसेज लिखें...">
+                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- AI Tool Screens -->
+        <div id="ai-aichat" class="ai-tool-screen">
+            <button onclick="switchTab('ai', document.querySelectorAll('.nav-item')[1])" style="margin-bottom:15px; border:none; background:none; font-size:16px; color:var(--primary);"><i class="fas fa-arrow-left"></i> Back</button>
+            <textarea id="aichat-input" placeholder="AI से कुछ पूछें..."></textarea>
+            <button class="ai-btn" onclick="runAiTool('aichat')">पूछें (Ask AI)</button>
+            <div class="ai-output" id="aichat-output">जवाब यहाँ आएगा...</div>
+        </div>
+
+        <div id="ai-translate" class="ai-tool-screen">
+            <button onclick="switchTab('ai', document.querySelectorAll('.nav-item')[1])" style="margin-bottom:15px; border:none; background:none; font-size:16px; color:var(--primary);"><i class="fas fa-arrow-left"></i> Back</button>
+            <textarea id="trans-input" placeholder="हिंदी या अंग्रेजी में लिखें..."></textarea>
+            <button class="ai-btn" onclick="runAiTool('translate')">Translate</button>
+            <div class="ai-output" id="trans-output">अनुवाद यहाँ आएगा...</div>
+        </div>
+
+        <div id="ai-safety" class="ai-tool-screen">
+            <button onclick="switchTab('ai', document.querySelectorAll('.nav-item')[1])" style="margin-bottom:15px; border:none; background:none; font-size:16px; color:var(--primary);"><i class="fas fa-arrow-left"></i> Back</button>
+            <textarea id="safety-input" placeholder="संदिग्ध मैसेज या लिंक यहाँ पेस्ट करें..."></textarea>
+            <button class="ai-btn" onclick="runAiTool('safety')">Check Safety</button>
+            <div class="ai-output" id="safety-output">जाँच यहाँ होगी...</div>
+        </div>
+
+        <div id="ai-camera" class="ai-tool-screen">
+            <button onclick="switchTab('ai', document.querySelectorAll('.nav-item')[1])" style="margin-bottom:15px; border:none; background:none; font-size:16px; color:var(--primary);"><i class="fas fa-arrow-left"></i> Back</button>
+            <video id="camera-video" autoplay playsinline></video>
+            <img id="camera-preview" class="camera-preview">
+            <button id="openCamBtn" class="ai-btn" onclick="startCamera()">कैमरा खोलें</button>
+            <button id="captureBtn" class="ai-btn" style="background:#E74C3C; display:none;" onclick="capturePhoto()">फोटो खींचें</button>
+            <textarea id="camera-input" placeholder="फोटो में क्या है? (जैसे: यह कौन सा पौधा है?)"></textarea>
+            <button class="ai-btn" onclick="runAiTool('camera')">AI से पूछें</button>
+            <div class="ai-output" id="camera-output">जवाब यहाँ आएगा...</div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7D1XWAXMZcDJS3f6YA6HSOxtg5jAEsu8",
+            authDomain: "one-life-chat.firebaseapp.com",
+            projectId: "one-life-chat",
+            storageBucket: "one-life-chat.firebasestorage.app",
+            messagingSenderId: "667396019991",
+            appId: "1:667396019991:web:3bde3cc305b491abd6c952"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let isLoginMode = false;
+        let currentUserEmail = "";
+        let activeChatUser = "";
+        let chatUnsubscribe = null;
+
+        window.toggleAuthMode = function() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-btn').innerText = isLoginMode ? "Login (लॉगिन)" : "Sign Up (नया अकाउंट)";
+            document.getElementById('toggle-text').innerText = isLoginMode ? "नया अकाउंट बनाना है? साइन अप करें" : "पहले से अकाउंट है? लॉगिन करें";
+            document.getElementById('name-group').style.display = isLoginMode ? "none" : "block";
+        };
+
+        window.switchTab = function(tab, element) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.ai-tool-screen').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('main-screen').style.display = 'flex';
+            
+            if(tab === 'users') document.getElementById('tab-users').classList.add('active');
+            if(tab === 'ai') document.getElementById('tab-ai').classList.add('active');
+            if(element) element.classList.add('active');
+        };
+
+        window.openAiTool = function(tool) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.ai-tool-screen').forEach(t => t.style.display = 'none');
+            document.getElementById('ai-' + tool).style.display = 'block';
+        };
+
+        window.handleAuth = async function() {
+            const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const name = document.getElementById('username').value;
 
+            if(!email || !password || (!isLoginMode && !name)) { alert("कृपया सभी जानकारी भरें!"); return; }
+
+            try {
+                if(isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    const userCred = await createUserWithEmailAndPassword(auth, email, password);
+                    await setDoc(doc(db, "users", userCred.user.uid), { name: name, email: email });
+                }
+            } catch (error) { alert("Error: " + error.message); }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-screen').style.display = 'flex';
+                currentUserEmail = user.email;
+                loadUsers();
+            } else {
+                document.getElementById('login-screen').style.display = 'flex';
+                document.getElementById('main-screen').style.display = 'none';
+            }
+        });
+
+        window.logout = function() { signOut(auth); };
+
+        function loadUsers() {
+            const list = document.getElementById('users-list');
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                list.innerHTML = "";
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if(data.email !== currentUserEmail) {
+                        const li = document.createElement('li');
+                        li.className = 'user-item';
+                        li.onclick = () => openChat(data.email, data.name);
+                        li.innerHTML = `<div class="user-avatar">${data.name.charAt(0).toUpperCase()}</div><div class="user-info"><h3>${data.name}</h3></div>`;
+                        list.appendChild(li);
+                    }
+                });
+                if(list.innerHTML === "") list.innerHTML = "<li style='padding:20px;text-align:center;'>कोई दूसरा यूजर नहीं मिला</li>";
+            });
+        }
+
+        window.openChat = function(email, name) {
+            activeChatUser = email;
+            document.getElementById('chat-with-name').innerText = name;
+            document.getElementById('chat-screen').style.display = 'flex';
+            loadMessages(email);
+        };
+
+        window.closeChat = function() {
+            document.getElementById('chat-screen').style.display = 'none';
+            if(chatUnsubscribe) chatUnsubscribe();
+        };
+
+        window.sendMessage = async function() {
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if(text === "" || !activeChatUser) return;
+
+            const chatId = [currentUserEmail, activeChatUser].sort().join("_");
+            try {
+                await addDoc(collection(db, "chats", chatId, "messages"), {
+                    text: text, sender: currentUserEmail, createdAt: serverTimestamp()
+                });
+                input.value = "";
+            } catch (e) { alert("Message Error: " + e.message); }
+        };
+
+        document.getElementById('msg-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+
+        function loadMessages(otherUserEmail) {
+            if(chatUnsubscribe) chatUnsubscribe();
+            const chatId = [currentUserEmail, otherUserEmail].sort().join("_");
+            const chatBox = document.getElementById('chat-box');
             
+            const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
+            chatUnsubscribe = onSnapshot(q, (snapshot) => {
+                chatBox.innerHTML = "";
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const isMe = data.sender === currentUserEmail;
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                    msgDiv.innerText = data.text;
+                    chatBox.appendChild(msgDiv);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+        }
+
+        window.runAiTool = async function(tool) {
+            let input = "", output = "", prompt = "";
+            if(tool === 'aichat') { input = document.getElementById('aichat-input').value; output = document.getElementById('aichat-output'); prompt = input; }
+            if(tool === 'translate') { input = document.getElementById('trans-input').value; output = document.getElementById('trans-output'); prompt = `Translate to opposite language: ${input}`; }
+            if(tool === 'safety') { input = document.getElementById('safety-input').value; output = document.getElementById('safety-output'); prompt = `Is this a scam? Reply in Hindi: ${input}`; }
+            if(tool === 'camera') { input = document.getElementById('camera-input').value; output = document.getElementById('camera-output'); prompt = `User is describing this image: ${input}`; }
+
+            if(!input) { alert("कृपया कुछ लिखें!"); return; }
+            output.innerText = "सोच रहा हूँ...";
+
+            try {
+                const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+                output.innerText = await res.text();
+            } catch (error) { output.innerText = "इंटरनेट एरर! कृपया 45 सेकंड बाद ट्राई करें।"; }
+        };
+
+        let stream = null;
+        window.startCamera = async function() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                document.getElementById('camera-video').srcObject = stream;
+                document.getElementById('camera-video').style.display = 'block';
+                document.getElementById('openCamBtn').style.display = 'none';
+                document.getElementById('captureBtn').style.display = 'block';
+            } catch (e) { alert("कैमरा नहीं खुला!"); }
+        };
+
+        window.capturePhoto = function() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            document.getElementById('camera-preview').src = canvas.toDataURL('image/jpeg');
+            document.getElementById('camera-preview').style.display = 'block';
+            video.style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'none';
+            document.getElementById('openCamBtn').style.display = 'block';
+            if(stream) stream.getTracks().forEach(t => t.stop());
+        };
+    </script>
+</body>
+</html>
