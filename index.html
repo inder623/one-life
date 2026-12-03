@@ -392,10 +392,36 @@ window.checkSafety=()=>{
  "कोई पहचाना गया संदिग्ध शब्द नहीं मिला। फिर भी अनजान लिंक या भुगतान अनुरोध पर सावधान रहें।";
 };
 
-window.askAI=()=>{
- $("aiResult").textContent="AI Backend अभी जोड़ा नहीं गया है। सुरक्षित AI API और Backend जोड़ने के बाद AI जवाब देगा।";
-};
+window.askAI = async () => {
+  const input = $("aiInput").value.trim();
 
+  if (!input) {
+    alert("पहले अपना सवाल लिखें।");
+    return;
+  }
+
+  $("aiResult").textContent = "ONE LIFE AI जवाब तैयार कर रहा है...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: input })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI से जवाब नहीं मिला।");
+    }
+
+    $("aiResult").textContent = data.answer;
+  } catch (error) {
+    $("aiResult").textContent = "समस्या: " + error.message;
+  }
+};
 window.openCamera=async()=>{
  try{
   cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
