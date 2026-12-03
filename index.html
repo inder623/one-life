@@ -3,4 +3,549 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONE LIFE - AI Assistant</title>
+<meta name="theme-color" content="#101b3d">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#08132e;
+ color:white;
+}
+header{
+ text-align:center;
+ padding:25px 10px;
+ background:linear-gradient(135deg,#172d65,#542a91);
+}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#d9e3ff}
+.container{max-width:900px;margin:auto;padding:15px}
+.welcome,.panel{
+ background:#14254d;
+ border:1px solid #304778;
+ border-radius:15px;
+ padding:18px;
+ margin-bottom:18px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.item{
+ background:#14254d;
+ border:1px solid #304778;
+ border-radius:14px;
+ padding:18px 8px;
+ text-align:center;
+ cursor:pointer;
+ min-height:110px;
+}
+.item:active{transform:scale(.97)}
+.item span{font-size:30px}
+.item h3{font-size:15px;margin:9px 0 0}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ background:#3979ee;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+ margin:5px 3px;
+}
+input,textarea,select{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #7184aa;
+ margin:8px 0;
+ font-size:15px;
+ background:white;
+ color:#111;
+}
+textarea{min-height:100px;resize:vertical}
+.panel{display:none;margin-top:20px}
+.result{
+ background:#0b1735;
+ padding:13px;
+ border-radius:9px;
+ margin-top:10px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.back{background:#596780}
+.install{width:100%;margin:15px 0}
+.small{font-size:13px;color:#bdcbea}
+.task{
+ background:#263b68;
+ padding:12px;
+ margin:8px 0;
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+footer{text-align:center;padding:25px;color:#aab8d5}
+body.light{background:#f0f3fa;color:#111}
+body.light .welcome,
+body.light .panel,
+body.light .item{background:white;color:#111;border-color:#ddd}
+body.light .result{background:#edf1f8;color:#111}
+body.light .task{background:#e4eaf5;color:#111}
+body.light .small{color:#536783}
+@media(min-width:600px){
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌐 ONE LIFE</h1>
+<p>Your Free Personal AI Assistant</p>
+</header>
+
+<div class="container">
+
+<div class="welcome">
+<h2>नमस्ते! 👋</h2>
+<p>एक ऐप, अनेक सुविधाएँ। आपका अपना ONE LIFE।</p>
+</div>
+
+<button class="install" id="installBtn" hidden>
+📲 Install ONE LIFE
+</button>
+
+<div class="grid">
+
+<div class="item" onclick="openTool('AI Chat')">
+<span>🤖</span><h3>AI Chat</h3>
+</div>
+
+<div class="item" onclick="openTool('Live Chat')">
+<span>💬</span><h3>Live Chat</h3>
+</div>
+
+<div class="item" onclick="openTool('Video Call')">
+<span>📹</span><h3>Video Calling</h3>
+</div>
+
+<div class="item" onclick="openTool('Voice Call')">
+<span>📞</span><h3>Voice Calling</h3>
+</div>
+
+<div class="item" onclick="openTool('Mobile Call')">
+<span>📱</span><h3>SIM Mobile Call</h3>
+</div>
+
+<div class="item" onclick="openTool('SOS')">
+<span>🆘</span><h3>SOS Emergency</h3>
+</div>
+
+<div class="item" onclick="openTool('Voice Assistant')">
+<span>🎙️</span><h3>Voice Assistant</h3>
+</div>
+
+<div class="item" onclick="openTool('Translate')">
+<span>🌍</span><h3>Translate</h3>
+</div>
+
+<div class="item" onclick="openTool('My Tasks')">
+<span>📝</span><h3>My Tasks</h3>
+</div>
+
+<div class="item" onclick="openTool('Safety Guard')">
+<span>🛡️</span><h3>Safety Guard</h3>
+</div>
+
+<div class="item" onclick="openTool('Documents')">
+<span>📄</span><h3>Documents</h3>
+</div>
+
+<div class="item" onclick="openTool('Settings')">
+<span>⚙️</span><h3>Settings</h3>
+</div>
+
+</div>
+
+<div class="panel" id="panel">
+<h2 id="toolTitle"></h2>
+<div id="toolContent"></div>
+<button class="back" onclick="closeTool()">⬅ वापस जाएँ</button>
+</div>
+
+</div>
+
+<footer>
+ONE LIFE AI Assistant<br>
+Version 3.0 · Made for Everyone
+</footer>
+
+<script>
+/* INSTALL APP */
+let installPrompt=null;
+const installBtn=document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ installPrompt=event;
+ installBtn.hidden=false;
+});
+
+installBtn.addEventListener("click",async()=>{
+ if(!installPrompt){
+  alert("Chrome मेनू से Add to Home screen चुनें।");
+  return;
+ }
+ await installPrompt.prompt();
+ installPrompt=null;
+ installBtn.hidden=true;
+});
+
+/* OPEN FEATURES */
+function openTool(name){
+ const panel=document.getElementById("panel");
+ const content=document.getElementById("toolContent");
+
+ document.getElementById("toolTitle").textContent=name;
+ panel.style.display="block";
+ content.innerHTML="";
+
+ if(name==="AI Chat"){
+  content.innerHTML=`
+   <p>अपना सवाल लिखें:</p>
+   <textarea id="aiQuestion" placeholder="AI से कुछ भी पूछें"></textarea>
+   <button onclick="askOneLifeAI()">🤖 Send</button>
+   <div class="result" id="aiAnswer">AI का जवाब यहाँ आएगा।</div>
+  `;
+ }
+
+ else if(name==="Live Chat"){
+  content.innerHTML=`
+   <h3>💬 ONE LIFE Chat</h3>
+   <p class="small">यह अभी इस मोबाइल में सेव होने वाली डेमो चैट है। दूसरे यूज़र से चैट के लिए सर्वर जोड़ना बाकी है।</p>
+   <div id="localChat" class="result"></div>
+   <textarea id="localMessage" placeholder="अपना मैसेज लिखें"></textarea>
+   <button onclick="sendLocalMessage()">मैसेज भेजें</button>
+  `;
+  showLocalMessages();
+ }
+
+ else if(name==="Video Call"){
+  content.innerHTML=`
+   <h3>📹 Video Calling</h3>
+   <p>इंटरनेट वीडियो कॉल के लिए WebRTC और Signaling Server जरूरी हैं।</p>
+   <button onclick="alert('वीडियो कॉल सुविधा का सर्वर अभी सेटअप होना बाकी है।')">वीडियो कॉल शुरू करें</button>
+  `;
+ }
+
+ else if(name==="Voice Call"){
+  content.innerHTML=`
+   <h3>📞 Voice Calling</h3>
+   <p>इंटरनेट वॉइस कॉल के लिए WebRTC और Signaling Server जरूरी हैं।</p>
+   <button onclick="alert('वॉइस कॉल सुविधा का सर्वर अभी सेटअप होना बाकी है।')">वॉइस कॉल शुरू करें</button>
+  `;
+ }
+
+ else if(name==="Mobile Call"){
+  content.innerHTML=`
+   <h3>📱 SIM Mobile Call</h3>
+   <input id="phoneNumber" type="tel" placeholder="मोबाइल नंबर लिखें">
+   <button onclick="makeMobileCall()">कॉल करें</button>
+   <p class="small">कॉल आपके मोबाइल के Dialer से होगी।</p>
+  `;
+ }
+
+ else if(name==="SOS"){
+  content.innerHTML=`
+   <h3>🆘 Emergency Help</h3>
+   <p>भारत में आपातकालीन सहायता नंबर 112 है।</p>
+   <button style="background:#d62828" onclick="callSOS()">112 पर कॉल करें</button>
+   <p class="small">कॉल करने से पहले पुष्टि माँगी जाएगी।</p>
+  `;
+ }
+
+ else if(name==="Voice Assistant"){
+  content.innerHTML=`
+   <h3>🎙️ Voice Assistant</h3>
+   <button onclick="startVoice()">🎤 बोलकर लिखें</button>
+   <textarea id="voiceText" placeholder="आपकी आवाज यहाँ लिखी जाएगी"></textarea>
+   <button onclick="speakText()">🔊 जवाब सुनें</button>
+   <p class="small" id="voiceStatus"></p>
+  `;
+ }
+
+ else if(name==="Translate"){
+  content.innerHTML=`
+   <h3>🌍 भाषा अनुवाद</h3>
+   <textarea id="translateText" placeholder="अनुवाद के लिए टेक्स्ट लिखें"></textarea>
+   <select id="targetLanguage">
+    <option value="hi">Hindi</option>
+    <option value="en">English</option>
+    <option value="pa">Punjabi</option>
+    <option value="fr">French</option>
+    <option value="es">Spanish</option>
+    <option value="de">German</option>
+    <option value="ar">Arabic</option>
+    <option value="zh">Chinese</option>
+    <option value="ja">Japanese</option>
+   </select>
+   <button onclick="translateText()">अनुवाद करें</button>
+   <div class="result" id="translationResult"></div>
+  `;
+ }
+
+ else if(name==="My Tasks"){
+  content.innerHTML=`
+   <h3>📝 मेरे काम</h3>
+   <input id="taskInput" placeholder="नया काम लिखें">
+   <button onclick="addTask()">काम जोड़ें</button>
+   <div id="taskList"></div>
+  `;
+  showTasks();
+ }
+
+ else if(name==="Safety Guard"){
+  content.innerHTML=`
+   <h3>🛡️ Safety Guard</h3>
+   <p>संदिग्ध मैसेज या लिंक का टेक्स्ट यहाँ जाँचें।</p>
+   <textarea id="safetyInput" placeholder="मैसेज यहाँ पेस्ट करें"></textarea>
+   <button onclick="checkSafety()">जाँच करें</button>
+   <div id="safetyResult" class="result"></div>
+   <p class="small">यह साधारण शब्द-आधारित जाँच है, पूर्ण सुरक्षा जाँच नहीं।</p>
+  `;
+ }
+
+ else if(name==="Documents"){
+  content.innerHTML=`
+   <h3>📄 Documents</h3>
+   <input type="file" id="documentFile">
+   <div id="documentResult" class="result">अपने मोबाइल से फाइल चुनें।</div>
+   <button onclick="readDocumentInfo()">फाइल की जानकारी देखें</button>
+   <p class="small">फाइल अभी सिर्फ आपके मोबाइल में चुनी जाएगी, सर्वर पर अपलोड नहीं होगी।</p>
+  `;
+ }
+
+ else if(name==="Settings"){
+  content.innerHTML=`
+   <h3>⚙️ Settings</h3>
+   <button onclick="toggleTheme()">🌗 Dark / Light Mode</button>
+   <p>ONE LIFE Version 3.0</p>
+   <p class="small">आपका Personal AI Assistant</p>
+  `;
+ }
+
+ panel.scrollIntoView({behavior:"smooth"});
+}
+
+function closeTool(){
+ document.getElementById("panel").style.display="none";
+}
+
+/* AI CHAT */
+async function askOneLifeAI(){
+ const question=document.getElementById("aiQuestion").value.trim();
+ const answer=document.getElementById("aiAnswer");
+
+ if(!question){
+  answer.textContent="पहले अपना सवाल लिखें।";
+  return;
+ }
+
+ answer.textContent="AI जवाब तैयार कर रहा है...";
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error||"Server error");
+
+  answer.textContent=data.reply||data.text||"AI से जवाब नहीं मिला।";
+ }catch(error){
+  answer.textContent="AI में समस्या: "+error.message;
+ }
+}
+
+/* LOCAL DEMO CHAT */
+function showLocalMessages(){
+ const box=document.getElementById("localChat");
+ if(!box)return;
+ const messages=JSON.parse(localStorage.getItem("oneLifeMessages")||"[]");
+ box.innerHTML="";
+ messages.forEach(message=>{
+  const p=document.createElement("p");
+  p.textContent=message;
+  box.appendChild(p);
+ });
+}
+
+function sendLocalMessage(){
+ const input=document.getElementById("localMessage");
+ const message=input.value.trim();
+ if(!message)return;
+
+ const messages=JSON.parse(localStorage.getItem("oneLifeMessages")||"[]");
+ messages.push("आप: "+message);
+ localStorage.setItem("oneLifeMessages",JSON.stringify(messages));
+ input.value="";
+ showLocalMessages();
+}
+
+/* MOBILE CALL */
+function makeMobileCall(){
+ const number=document.getElementById("phoneNumber").value.trim();
+ if(!/^[0-9+]{7,15}$/.test(number)){
+  alert("सही मोबाइल नंबर लिखें।");
+  return;
+ }
+ window.location.href="tel:"+number;
+}
+
+/* SOS */
+function callSOS(){
+ if(confirm("क्या आप आपातकालीन नंबर 112 पर कॉल करना चाहते हैं?")){
+  window.location.href="tel:112";
+ }
+}
+
+/* VOICE */
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  document.getElementById("voiceStatus").textContent="आपका ब्राउज़र Voice Recognition सपोर्ट नहीं करता।";
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.onresult=event=>{
+  document.getElementById("voiceText").value=event.results[0][0].transcript;
+ };
+ recognition.onerror=()=>{
+  document.getElementById("voiceStatus").textContent="आवाज पहचानने में समस्या हुई।";
+ };
+ document.getElementById("voiceStatus").textContent="सुन रहा हूँ...";
+ recognition.start();
+}
+
+function speakText(){
+ const text=document.getElementById("voiceText").value.trim();
+ if(!text)return alert("पहले कुछ लिखें या बोलें।");
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="hi-IN";
+ speechSynthesis.speak(speech);
+}
+
+/* TRANSLATE */
+async function translateText(){
+ const text=document.getElementById("translateText").value.trim();
+ const lang=document.getElementById("targetLanguage").value;
+ const result=document.getElementById("translationResult");
+
+ if(!text)return result.textContent="पहले टेक्स्ट लिखें।";
+ result.textContent="अनुवाद हो रहा है...";
+
+ try{
+  const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair=auto|"+lang;
+  const response=await fetch(url);
+  const data=await response.json();
+  result.textContent=data.responseData.translatedText||"अनुवाद नहीं मिला।";
+ }catch(error){
+  result.textContent="अनुवाद में समस्या हुई। इंटरनेट जाँचें।";
+ }
+}
+
+/* TASKS */
+function showTasks(){
+ const list=document.getElementById("taskList");
+ if(!list)return;
+ const tasks=JSON.parse(localStorage.getItem("oneLifeTasks")||"[]");
+ list.innerHTML="";
+
+ tasks.forEach((task,index)=>{
+  const div=document.createElement("div");
+  div.className="task";
+  const span=document.createElement("span");
+  span.textContent=task;
+  const button=document.createElement("button");
+  button.textContent="हटाएँ";
+  button.onclick=()=>deleteTask(index);
+  div.appendChild(span);
+  div.appendChild(button);
+  list.appendChild(div);
+ });
+}
+
+function addTask(){
+ const input=document.getElementById("taskInput");
+ const task=input.value.trim();
+ if(!task)return alert("पहले काम लिखें।");
+
+ const tasks=JSON.parse(localStorage.getItem("oneLifeTasks")||"[]");
+ tasks.push(task);
+ localStorage.setItem("oneLifeTasks",JSON.stringify(tasks));
+ input.value="";
+ showTasks();
+}
+
+function deleteTask(index){
+ const tasks=JSON.parse(localStorage.getItem("oneLifeTasks")||"[]");
+ tasks.splice(index,1);
+ localStorage.setItem("oneLifeTasks",JSON.stringify(tasks));
+ showTasks();
+}
+
+/* SAFETY CHECK */
+function checkSafety(){
+ const text=document.getElementById("safetyInput").value.toLowerCase();
+ const result=document.getElementById("safetyResult");
+
+ if(!text)return result.textContent="पहले मैसेज लिखें।";
+
+ const warningWords=["password","otp","bank details","verify account","urgent payment","send money","click here","prize winner"];
+ const found=warningWords.filter(word=>text.includes(word));
+
+ if(found.length){
+  result.textContent="⚠️ सावधानी! इस मैसेज में संदिग्ध शब्द मिले: "+found.join(", ")+". लिंक या निजी जानकारी साझा करने से पहले जाँचें।";
+ }else{
+  result.textContent="कोई पहचाना हुआ संदिग्ध शब्द नहीं मिला। फिर भी अनजान लिंक और मैसेज से सावधान रहें।";
+ }
+}
+
+/* DOCUMENT INFO */
+function readDocumentInfo(){
+ const file=document.getElementById("documentFile").files[0];
+ const result=document.getElementById("documentResult");
+
+ if(!file){
+  result.textContent="पहले फाइल चुनें।";
+  return;
+ }
+
+ result.textContent="फाइल का नाम: "+file.name+
+ "\nफाइल का आकार: "+(file.size/1024).toFixed(2)+" KB"+
+ "\nफाइल का प्रकार: "+(file.type||"Unknown");
+}
+
+/* SETTINGS */
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("oneLifeTheme",
+  document.body.classList.contains("light")?"light":"dark");
+}
+
+if(localStorage.getItem("oneLifeTheme")==="light"){
+ document.body.classList.add("light");
+}
+</script>
+
+</body>
+</html>
