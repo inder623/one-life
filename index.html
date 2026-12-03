@@ -544,7 +544,14 @@ function toggleTheme(){
 
 if(localStorage.getItem("oneLifeTheme")==="light"){
  document.body.classList.add("light");
-}
+}document.addEventListener("click", function(e) {
+    const button = e.target.closest("button");
+
+    if (button) {
+        console.log("Button clicked:", button.textContent);
+        alert("बटन काम कर रहा है!");
+    }
+});
 </script>
 
 </body>
