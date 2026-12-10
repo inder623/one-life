@@ -568,3 +568,867 @@
     </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172a">
+<link rel="manifest" href="manifest.json">
+
+<title>ONE LIFE</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#10172a;
+    color:#fff;
+}
+
+header{
+    padding:16px;
+    background:#18243d;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:5;
+}
+
+header h2{
+    margin:0;
+    color:#69c5ff;
+}
+
+button{
+    border:0;
+    border-radius:10px;
+    padding:12px;
+    background:#2678e8;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.5;
+}
+
+main{
+    padding:14px;
+    padding-bottom:85px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.tile{
+    background:#1c2a46;
+    border:1px solid #304568;
+    border-radius:14px;
+    padding:17px 5px;
+    text-align:center;
+    min-height:95px;
+    cursor:pointer;
+}
+
+.tile span{
+    display:block;
+    font-size:25px;
+    margin-bottom:8px;
+}
+
+.tile b{
+    font-size:12px;
+}
+
+.panel{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#10172a;
+    z-index:10;
+    overflow:auto;
+    padding:15px;
+}
+
+.panel.show{
+    display:block;
+}
+
+.panelhead{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.panelhead h3{
+    flex:1;
+}
+
+input,textarea{
+    width:100%;
+    padding:13px;
+    border:1px solid #415475;
+    border-radius:10px;
+    background:#1c2a46;
+    color:white;
+    margin:7px 0;
+    font-size:15px;
+}
+
+textarea{
+    min-height:90px;
+}
+
+.action{
+    width:100%;
+    margin:5px 0;
+}
+
+.user{
+    padding:13px;
+    background:#1c2a46;
+    border-radius:12px;
+    margin:8px 0;
+    cursor:pointer;
+}
+
+.msg{
+    padding:10px 13px;
+    background:#263754;
+    border-radius:12px;
+    margin:7px 0;
+    max-width:85%;
+    overflow-wrap:anywhere;
+}
+
+.mine{
+    background:#1766b9;
+    margin-left:auto;
+}
+
+#messages{
+    height:55vh;
+    overflow:auto;
+    padding:5px;
+}
+
+.row{
+    display:flex;
+    gap:7px;
+    align-items:center;
+}
+
+.row input{
+    flex:1;
+}
+
+video{
+    width:100%;
+    background:#000;
+    border-radius:12px;
+    max-height:45vh;
+}
+
+.muted{
+    color:#aab8ce;
+    font-size:13px;
+}
+
+.danger{
+    background:#c73545;
+}
+
+.green{
+    background:#168d62;
+}
+
+footer{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#18243d;
+    padding:10px;
+    text-align:center;
+    color:#aab8ce;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>∞ ONE LIFE</h2>
+<button onclick="installApp()">Install</button>
+</header>
+
+<main>
+<h3>Welcome to ONE LIFE</h3>
+<p class="muted" id="status">Connecting...</p>
+
+<div class="grid">
+
+<div class="tile" onclick="openPanel('usersPanel')">
+<span>💬</span><b>Chat</b>
+</div>
+
+<div class="tile" onclick="openPanel('voicePanel')">
+<span>📞</span><b>Voice Call</b>
+</div>
+
+<div class="tile" onclick="openPanel('cameraPanel')">
+<span>📷</span><b>Camera</b>
+</div>
+
+<div class="tile" onclick="openPanel('assistantPanel')">
+<span>🤖</span><b>AI Chat</b>
+</div>
+
+<div class="tile" onclick="openPanel('translatePanel')">
+<span>🌐</span><b>Translate</b>
+</div>
+
+<div class="tile" onclick="openPanel('notesPanel')">
+<span>📝</span><b>Notes</b>
+</div>
+
+<div class="tile" onclick="openPanel('tasksPanel')">
+<span>✅</span><b>My Tasks</b>
+</div>
+
+<div class="tile" onclick="openPanel('safetyPanel')">
+<span>🛡️</span><b>Safety Guard</b>
+</div>
+
+<div class="tile" onclick="openPanel('documentPanel')">
+<span>📄</span><b>Document</b>
+</div>
+
+<div class="tile" onclick="openPanel('languagePanel')">
+<span>🌍</span><b>Language</b>
+</div>
+
+<div class="tile" onclick="openPanel('settingsPanel')">
+<span>⚙️</span><b>Settings</b>
+</div>
+
+</div>
+<footer>ONE LIFE • Connect Everyone</footer>
+
+<!-- USERS -->
+<section class="panel" id="usersPanel">
+<div class="panelhead"><button onclick="closePanel('usersPanel')">←</button><h3>ONE LIFE Users</h3></div>
+<p class="muted">दूसरे यूजर से चैट शुरू करें।</p>
+<div id="usersList">Users loading...</div>
+</section>
+
+<!-- CHAT -->
+<section class="panel" id="chatPanel">
+<div class="panelhead"><button onclick="closePanel('chatPanel')">←</button><h3 id="chatName">Chat</h3></div>
+<div id="messages"></div>
+<div class="row">
+<input id="messageInput" placeholder="Message लिखें">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+
+<!-- VOICE CALL -->
+<section class="panel" id="voicePanel">
+<div class="panelhead"><button onclick="closePanel('voicePanel')">←</button><h3>Voice Calling</h3></div>
+<p>पहले Chat में किसी यूजर को चुनें। फिर Voice Call दबाएँ।</p>
+<div id="voiceTarget" class="muted">कोई यूजर चुना नहीं गया</div>
+<button class="action green" onclick="startCall(false)">📞 Voice Call करें</button>
+<button class="action danger" onclick="endCall()">कॉल काटें</button>
+<audio id="remoteAudio" autoplay></audio>
+</section>
+
+<!-- VIDEO CALL -->
+<section class="panel" id="videoPanel">
+<div class="panelhead"><button onclick="closePanel('videoPanel')">←</button><h3>Video Calling</h3></div>
+<p>पहले Chat में किसी यूजर को चुनें। फिर Video Call दबाएँ।</p>
+<div id="videoTarget" class="muted">कोई यूजर चुना नहीं गया</div>
+<video id="localVideo" autoplay muted playsinline></video>
+<video id="remoteVideo" autoplay playsinline></video>
+<button class="action green" onclick="startCall(true)">📹 Video Call करें</button>
+<button class="action" onclick="switchCamera()">Camera Switch</button>
+<button class="action danger" onclick="endCall()">कॉल काटें</button>
+</section>
+
+<!-- INCOMING CALL -->
+<section class="panel" id="incomingPanel">
+<div class="panelhead"><h3>Incoming Call</h3></div>
+<h2 id="incomingName">कोई आपको कॉल कर रहा है</h2>
+<button class="action green" onclick="acceptCall()">कॉल उठाएँ</button>
+<button class="action danger" onclick="rejectCall()">कॉल काटें</button>
+</section>
+
+<section class="panel" id="assistantPanel">
+<div class="panelhead"><button onclick="closePanel('assistantPanel')">←</button><h3>AI Assistant</h3></div>
+<textarea id="aiInput" placeholder="अपना सवाल लिखें"></textarea>
+<button class="action" onclick="alert('AI जवाब के लिए सुरक्षित AI API Backend जोड़ना बाकी है।')">Ask AI</button>
+<p class="muted">AI सेवा अभी कनेक्ट नहीं है।</p>
+</section>
+
+
+<!-- CAMERA PANEL -->
+<section class="panel" id="cameraPanel">
+
+    <div class="panelhead">
+        <button onclick="closePanel('cameraPanel')">←</button>
+        <h3>Camera</h3>
+    </div>
+
+    <video id="cameraPreview" autoplay playsinline></video>
+
+    <button class="action" onclick="openCamera()">
+        📷 कैमरा खोलें
+    </button>
+
+    <button class="action" onclick="takePhoto()">
+        फोटो खींचें
+    </button>
+
+    <button class="action danger" onclick="closeCamera()">
+        कैमरा बंद करें
+    </button>
+
+    <canvas id="photoCanvas" style="width:100%"></canvas>
+
+</section>
+
+
+<section class="panel" id="translatePanel">
+<div class="panelhead"><button onclick="closePanel('translatePanel')">←</button><h3>Translate</h3></div>
+<textarea id="translateText" placeholder="Text लिखें"></textarea>
+<button class="action" onclick="alert('Translation API अभी जोड़ना बाकी है।')">Translate</button>
+</section>
+
+<section class="panel" id="notesPanel">
+<div class="panelhead"><button onclick="closePanel('notesPanel')">←</button><h3>My Notes</h3></div>
+<textarea id="noteInput" placeholder="अपना नोट लिखें"></textarea>
+<button class="action" onclick="saveNote()">नोट सेव करें</button>
+<div id="noteList"></div>
+</section>
+
+<section class="panel" id="tasksPanel">
+<div class="panelhead"><button onclick="closePanel('tasksPanel')">←</button><h3>My Tasks</h3></div>
+<input id="taskInput" placeholder="काम लिखें">
+<button class="action" onclick="saveTask()">काम जोड़ें</button>
+<div id="taskList"></div>
+</section>
+
+<section class="panel" id="safetyPanel">
+<div class="panelhead"><button onclick="closePanel('safetyPanel')">←</button><h3>Safety Guard</h3></div>
+<textarea id="safetyInput" placeholder="संदिग्ध मैसेज यहाँ डालें"></textarea>
+<button class="action" onclick="checkSafety()">जाँच करें</button>
+<div id="safetyResult"></div>
+</section>
+
+<section class="panel" id="documentPanel">
+<div class="panelhead"><button onclick="closePanel('documentPanel')">←</button><h3>Document</h3></div>
+<input id="docName" placeholder="फाइल का नाम">
+<textarea id="docText" placeholder="डॉक्यूमेंट लिखें"></textarea>
+<button class="action" onclick="downloadDoc()">TXT डाउनलोड करें</button>
+</section>
+
+<section class="panel" id="languagePanel">
+<div class="panelhead"><button onclick="closePanel('languagePanel')">←</button><h3>Language</h3></div>
+<select id="language" style="width:100%;padding:12px">
+<option>हिंदी</option><option>English</option><option>ਪੰਜਾਬੀ</option>
+</select>
+<button class="action" onclick="alert('भाषा की पसंद सेव हुई। अनुवाद अभी पूरा नहीं है।')">Save</button>
+</section>
+
+<section class="panel" id="settingsPanel">
+<div class="panelhead"><button onclick="closePanel('settingsPanel')">←</button><h3>Settings</h3></div>
+<button class="action" onclick="document.body.style.background='#202020'">Dark Background</button>
+<button class="action" onclick="document.body.style.background='#10172a'">Default Theme</button>
+<p id="myUid" class="muted"></p>
+<button class="action danger" onclick="logout()">Logout</button>
+</section>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {
+ getAuth,signInAnonymously,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+ getFirestore,doc,setDoc,getDoc,collection,addDoc,
+ onSnapshot,query,orderBy,serverTimestamp,updateDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+const firebaseConfig={
+ apiKey:"AIzaSyA7D1XWAXMZcDJS3f6YA6HSOxtg5jAEsu8",
+ authDomain:"one-life-chat.firebaseapp.com",
+ projectId:"one-life-chat",
+
+ storageBucket:"one-life-chat.firebasestorage.app",
+ messagingSenderId:"667396019991",
+ appId:"1:667396019991:web:355701e4c58a901bd6c952"
+};
+
+   
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let uid=null,activeChat=null,chatStop=null,userStop=null;
+let pc=null,localStream=null,callId=null,incomingData=null;
+let remoteCandidateStop=null,callDocStop=null,cameraFacing="user";
+const $=id=>document.getElementById(id);
+
+window.openPanel=id=>$(id).classList.add("show");
+window.closePanel=id=>$(id).classList.remove("show");
+
+onAuthStateChanged(auth,async user=>{
+ if(user){
+  uid=user.uid;
+  $("status").textContent="Connected";
+  $("myUid").textContent="Your ID: "+uid;
+  await setDoc(doc(db,"users",uid),{
+   name:"ONE LIFE User",lastSeen:serverTimestamp()
+  },{merge:true});
+  loadUsers();
+  listenIncoming();
+ }else{
+  $("status").textContent="Connecting to Firebase...";
+  signInAnonymously(auth).catch(e=>{
+   $("status").textContent="Login Error: "+e.message;
+  });
+ }
+});
+
+function loadUsers(){
+ if(userStop)userStop();
+ userStop=onSnapshot(collection(db,"users"),snap=>{
+  const list=$("usersList");list.innerHTML="";
+  snap.forEach(d=>{
+   if(d.id===uid)return;
+   const b=document.createElement("div");
+   b.className="user";
+   b.textContent=(d.data().name||"ONE LIFE User")+" • Chat खोलें";
+   b.onclick=()=>openChat(d.id,d.data().name||"ONE LIFE User");
+   list.append(b);
+  });
+  if(!list.children.length)list.textContent="अभी कोई दूसरा यूजर नहीं है। दूसरे फोन से ऐप खोलें।";
+ },e=>$("usersList").textContent=e.message);
+}
+
+window.openChat=function(id,name){
+ activeChat=id;
+ $("chatName").textContent=name;
+ $("voiceTarget").textContent="Call to: "+name;
+ $("videoTarget").textContent="Call to: "+name;
+ closePanel("usersPanel");openPanel("chatPanel");
+ loadMessages();
+};
+
+function loadMessages(){
+ if(chatStop)chatStop();
+ const chatKey=[uid,activeChat].sort().join("_");
+ const q=query(collection(db,"chats",chatKey,"messages"),orderBy("createdAt","asc"));
+ chatStop=onSnapshot(q,snap=>{
+  const box=$("messages");box.innerHTML="";
+  snap.forEach(d=>{
+   const m=d.data(),div=document.createElement("div");
+   div.className="msg "+(m.sender===uid?"mine":"");
+   div.textContent=m.text||"";
+   box.append(div);
+  });
+  box.scrollTop=box.scrollHeight;
+ },e=>alert("Chat Error: "+e.message));
+}
+
+window.sendMessage=async()=>{
+ const input=$("messageInput"),text=input.value.trim();
+ if(!text||!activeChat)return;
+ const key=[uid,activeChat].sort().join("_");
+ try{
+  await addDoc(collection(db,"chats",key,"messages"),{
+   text,sender:uid,createdAt:serverTimestamp()
+  });
+  input.value="";
+ }catch(e){alert("Message Error: "+e.message)}
+};
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+                                                                             
+
+/* WEBRTC VOICE & VIDEO CALLING */
+
+const rtcConfig={
+ iceServers:[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"}
+ ]
+};
+
+async function prepareCall(video){
+ pc=new RTCPeerConnection(rtcConfig);
+ localStream=await navigator.mediaDevices.getUserMedia({
+  audio:true,video:video?{facingMode:cameraFacing}:false
+ });
+ localStream.getTracks().forEach(track=>{
+  pc.addTrack(track,localStream);
+ });
+ if(video){
+  $("localVideo").srcObject=localStream;
+ }else{
+  $("remoteAudio").srcObject=null;
+ }
+ pc.ontrack=e=>{
+  if(video){
+   $("remoteVideo").srcObject=e.streams[0];
+  }else{
+   $("remoteAudio").srcObject=e.streams[0];
+  }
+ };
+}
+window.startCall = async function(video) {
+
+    if (!activeChat) {
+        alert("पहले Chat में यूजर चुनें");
+        return;
+    }
+
+    try {
+        await prepareCall(video);
+
+        callId = Date.now() + "_" + uid;
+
+        const ref = doc(db, "callRooms", callId);
+
+        pc.onicecandidate = async e => {
+            if (e.candidate) {
+                try {
+                    await addDoc(
+                        collection(ref, "callerCandidates"),
+                        e.candidate.toJSON()
+                    );
+                } catch (err) {
+                    console.log("Caller ICE Error:", err.message);
+                }
+            }
+        };
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        await setDoc(ref, {
+            caller: uid,
+            receiver: activeChat,
+            type: video ? "video" : "voice",
+            offer: {
+                type: offer.type,
+                sdp: offer.sdp
+            },
+            status: "ringing",
+            createdAt: serverTimestamp()
+        });
+
+        await setDoc(doc(db, "users", activeChat), {
+            incomingCall: callId,
+            callerName: "ONE LIFE User"
+        }, { merge: true });
+
+        listenCallAnswer(ref);
+
+        $("status").textContent = "Calling...";
+
+        alert("कॉल भेज दी गई। सामने वाले यूजर को ऐप खोलना होगा।");
+
+    } catch (e) {
+        alert("Call शुरू नहीं हुई: " + e.message);
+        await endCall();
+    }
+};
+function listenIncoming(){
+ onSnapshot(doc(db,"users",uid),snap=>{
+  if(!snap.exists()) return;
+
+  const data=snap.data();
+
+  if(data?.incomingCall && !callId){
+   callId=data.incomingCall;
+   incomingData=data;
+
+   $("incomingName").textContent =
+    (data.callerName || "ONE LIFE User") +
+    " आपको कॉल कर रहे हैं";
+
+   openPanel("incomingPanel");
+  }
+ });
+}
+
+window.acceptCall=async function(){
+ if(!callId)return;
+ try{
+  const ref=doc(db,"callRooms",callId);
+  const snap=await getDoc(ref);
+  if(!snap.exists())throw new Error("कॉल उपलब्ध नहीं है");
+  const data=snap.data();
+  if(data.receiver!==uid)throw new Error("यह कॉल आपके लिए नहीं है");
+ await prepareCall(data.type==="video");
+pc.onicecandidate=async e=>{
+ if(e.candidate){
+  await addDoc(collection(ref,"calleeCandidates"),e.candidate.toJSON());
+ }
+};                            
+  await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+
+  await updateDoc(ref,{
+   answer:{type:answer.type,sdp:answer.sdp},
+   status:"answered"
+  });
+
+  await setDoc(doc(db,"users",uid),{
+   incomingCall:null
+  },{merge:true});
+
+  closePanel("incomingPanel");
+  openPanel(data.type==="video"?"videoPanel":"voicePanel");
+  listenCallCandidates(ref,"callerCandidates");
+  listenCallEnd(ref);
+ }catch(e){
+  alert("कॉल नहीं उठी: "+e.message);
+  await endCall();
+ }
+};
+
+function listenCallAnswer(ref){
+ callDocStop=onSnapshot(ref,async snap=>{
+  if(!snap.exists())return;
+  const data=snap.data();
+  if(data.answer && pc && !pc.currentRemoteDescription){
+   await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+   listenCallCandidates(ref,"calleeCandidates");
+   listenCallEnd(ref);
+  }
+  if(data.status==="ended")endCall(false);
+ });
+}
+
+let candidateStop=null;
+function listenCallCandidates(ref,sub){
+ if(candidateStop)candidateStop();
+ candidateStop=onSnapshot(collection(ref,sub),snap=>{
+  snap.docChanges().forEach(async change=>{
+   if(change.type==="added"&&pc){
+    try{
+     await pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+    }catch(e){console.log("ICE:",e.message)}
+   }
+  });
+ });
+}
+
+function listenCallEnd(ref){
+ if(callDocStop)callDocStop();
+ callDocStop=onSnapshot(ref,snap=>{
+  if(snap.exists()&&snap.data().status==="ended"){
+   endCall(false);
+  }
+ });
+}
+
+window.rejectCall=async function(){
+ await endCall();
+};
+
+window.endCall=async function(update=true){
+ const oldId=callId;
+ callId=null;
+ if(update&&oldId){
+  try{
+   await updateDoc(doc(db,"callRooms",oldId),{status:"ended"});
+  }catch(e){}
+ }
+ if(pc){pc.close();pc=null}
+ if(localStream){
+  localStream.getTracks().forEach(t=>t.stop());
+  localStream=null;
+ }
+ if(candidateStop){candidateStop();candidateStop=null}
+ if(callDocStop){callDocStop();callDocStop=null}
+ $("localVideo").srcObject=null;
+ $("remoteVideo").srcObject=null;
+ $("remoteAudio").srcObject=null;
+ closePanel("incomingPanel");
+ closePanel("voicePanel");
+ closePanel("videoPanel");
+ $("status").textContent="Connected";
+};
+
+window.switchCamera=async function(){
+ if(!localStream)return;
+ cameraFacing=cameraFacing==="user"?"environment":"user";
+ const old=localStream.getVideoTracks()[0];
+ if(!old)return;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:cameraFacing},audio:false
+  });
+  const newTrack=stream.getVideoTracks()[0];
+  const sender=pc.getSenders().find(s=>s.track?.kind==="video");
+  if(sender)await sender.replaceTrack(newTrack);
+  old.stop();
+  localStream.removeTrack(old);
+  localStream.addTrack(newTrack);
+  $("localVideo").srcObject=localStream;
+ }catch(e){alert("Camera बदल नहीं पाया: "+e.message)}
+};
+
+
+/* CAMERA */
+let cameraStream = null;
+
+window.openCamera = async function(){
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("आपका ब्राउज़र कैमरा सपोर्ट नहीं करता। HTTPS पर ऐप खोलें।");
+            return;
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+        });
+
+        $("cameraPreview").srcObject = cameraStream;
+        $("cameraPreview").play();
+
+    } catch(e) {
+        alert("Camera Error: " + e.message);
+    }
+};
+
+window.takePhoto = function(){
+    const video = $("cameraPreview");
+
+    if (!video.srcObject || !video.videoWidth) {
+        alert("पहले कैमरा खोलें");
+        return;
+    }
+
+    const canvas = $("photoCanvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    canvas.getContext("2d").drawImage(video, 0, 0);
+};
+
+window.closeCamera = function(){
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    $("cameraPreview").srcObject = null;
+};
+
+/* SAFETY */
+window.checkSafety = function(){
+ const input = $("safetyInput");
+ const result = $("safetyResult");
+
+ if(!input || !result) return;
+
+ const t = input.value.toLowerCase();
+
+ const words = [
+  "otp",
+  "password",
+  "upi pin",
+  "lottery",
+  "prize",
+  "urgent payment",
+  "verify account",
+  "click here"
+ ];
+
+ const found = words.filter(w => t.includes(w));
+
+ if(found.length){
+  result.textContent = "⚠️ सावधान! संदिग्ध शब्द: " + found.join(", ");
+ }else{
+  result.textContent = "कोई सामान्य संदिग्ध शब्द नहीं मिला। लिंक फिर भी जाँचें।";
+ }
+};
+/* DOCUMENT */
+window.downloadDoc=function(){
+ const value=$("docText").value;
+ if(!value.trim())return alert("डॉक्यूमेंट लिखें");
+
+ const blob=new Blob([value],{
+  type:"text/plain;charset=utf-8"
+ });
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=($("docName").value.trim()||"ONE-LIFE")+".txt";
+ a.click();
+
+ URL.revokeObjectURL(url);
+};
+
+/* INSTALL APP */
+let installPrompt=null;
+
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+
+window.installApp=async function(){
+ if(!installPrompt){
+  alert("Chrome मेनू ⋮ खोलें और Add to Home Screen चुनें।");
+  return;
+ }
+
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+};
+
+/* LOGOUT */
+window.logout=async function(){
+ if(!confirm("Logout करना चाहते हैं?"))return;
+
+ if(chatStop)chatStop();
+ if(userStop)userStop();
+
+ await endCall();
+ await signOut(auth);
+ location.reload();
+};
+
+/* PWA SERVICE WORKER */
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .catch(error => console.log("SW Error:", error.message));
+    });
+}
+</script>
+</body>
+</html>
