@@ -175,28 +175,48 @@
             </div>
         </div>
 
-        <!-- Personal Chat Screen -->
-        <div id="chat-screen">
-            <div class="chat-header">
-                <div class="chat-header-left">
-                    <button onclick="closeChat()"><i class="fas fa-arrow-left"></i></button>
-                    <h2 id="chat-with-name" style="font-size:16px;">Chat</h2>
-                </div>
-                <div class="chat-header-right">
-                    <button onclick="alert('वीडियो कॉलिंग जल्द ही आ रही है!')"><i class="fas fa-video"></i></button>
-                    <button onclick="alert('वॉइस कॉलिंग जल्द ही आ रही है!')"><i class="fas fa-phone-alt"></i></button>
-                </div>
-            </div>
-            
-            <div class="chat-box" id="chat-box"></div>
-            
-            <div class="input-area">
-                <label for="file-upload" class="action-btn"><i class="fas fa-paperclip"></i></label>
-                <input type="file" id="file-upload" style="display: none;" accept="image/*" onchange="uploadFile(event)">
-                <input type="text" id="msg-input" placeholder="मैसेज लिखें...">
-                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
-            </div>
+        
+<!-- Personal Chat Screen -->
+<div id="chat-screen">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <button onclick="closeChat()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 id="chat-with-name" style="font-size:16px;">Chat</h2>
         </div>
+
+        <div class="chat-header-right">
+            <button onclick="openPanel('videoPanel')">
+                <i class="fas fa-video"></i>
+            </button>
+
+            <button onclick="openPanel('voicePanel')">
+                <i class="fas fa-phone-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="input-area">
+        <label for="file-upload" class="action-btn">
+            <i class="fas fa-paperclip"></i>
+        </label>
+
+        <input type="file" id="file-upload"
+            style="display:none;"
+            accept="image/*"
+            onchange="uploadFile(event)">
+
+        <input type="text" id="msg-input"
+            placeholder="मैसेज लिखें...">
+
+        <button class="send-btn" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
 
         <!-- AI Tool Screens -->
         <div id="ai-aichat" class="ai-tool-screen">
