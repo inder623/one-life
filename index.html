@@ -187,18 +187,23 @@
         <button class="action-btn" style="background: var(--danger);" onclick="endCall()">कॉल काटें</button>
     </div>
 
-    <!-- Incoming Call Popup -->
-    <div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
-        <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
-            <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
-            <h2 style="margin: 15px 0 5px; color: var(--text);">Incoming Video Call</h2>
-            <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
-            <div style="display: flex; gap: 15px; justify-content: center;">
-                <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;"><i class="fas fa-phone-slash"></i></button>
-                <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;"><i class="fas fa-video"></i></button>
-            </div>
+   <!-- Incoming Call Popup Panel -->
+<div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
+    <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
+        <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
+        <h2 style="margin: 15px 0 5px; color: white;">Incoming Video Call</h2>
+        <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+            <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                <i class="fas fa-video"></i>
+            </button>
         </div>
     </div>
+</div>
 
     <div class="panel" id="sosPanel">
         <div class="panel-head"><button onclick="closePanel('sosPanel')"><i class="fas fa-arrow-left"></i></button><h3>Emergency SOS</h3></div>
