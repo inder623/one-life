@@ -121,7 +121,7 @@
 
             <div class="grid">
                 <div class="tile" onclick="openPanel('usersPanel')"><span>💬</span><b>My Chat</b></div>
-                <div class="tile" onclick="openPanel('aiPanel')"><span>🤖</span><b>AI Chat</b></div>
+                 <div class="tile" onclick="openPanel('fakeChatPanel')"><span>🎭</span><b>Fake Chat</b></div>
                 <div class="tile" onclick="openPanel('videoPanel')"><span>📹</span><b>Video Call</b></div>
                 
                 <div class="tile" onclick="openPanel('sosPanel')"><span>🚨</span><b>SOS Alert</b></div>
@@ -171,12 +171,28 @@
         </div>
     </div>
 
-    <div class="panel" id="aiPanel">
-        <div class="panel-head"><button onclick="closePanel('aiPanel')"><i class="fas fa-arrow-left"></i></button><h3>AI Assistant</h3></div>
-        <textarea id="aiInput" placeholder="अपना सवाल लिखें..."></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="askAI()">Ask AI</button>
-        <div id="aiOutput" style="background: var(--tile-bg); padding: 15px; border-radius: 10px; min-height: 80px; font-size: 14px; white-space: pre-wrap; border:1px solid var(--border);">जवाब यहाँ आएगा...</div>
+    <!-- FAKE CHAT GENERATOR PANEL -->
+<div class="panel" id="fakeChatPanel">
+    <div class="panel-head"><button onclick="closePanel('fakeChatPanel')"><i class="fas fa-arrow-left"></i></button><h3>Fake Chat Generator</h3></div>
+    
+    <input type="text" id="fakeName1" placeholder="पहले व्यक्ति का नाम (जैसे: राहुल)" style="margin-bottom: 8px;">
+    <input type="text" id="fakeName2" placeholder="दूसरे व्यक्ति का नाम (जैसे: प्रिया)" style="margin-bottom: 8px;">
+    
+    <p style="color:var(--text-muted); font-size:13px; margin-bottom:5px;">मैसेज जोड़ें:</p>
+    <div id="fakeMsgList" style="max-height:150px; overflow-y:auto; margin-bottom:10px; background:var(--panel-bg); padding:10px; border-radius:8px; border:1px solid var(--border);"></div>
+
+    <input type="text" id="fakeMsgText" placeholder="मैसेज लिखें...">
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="action-btn" style="background:var(--primary); flex:1; margin-bottom:0;" onclick="addFakeMsg('left')">⬅️ बाएं (उनका)</button>
+        <button class="action-btn" style="background:var(--success); flex:1; margin-bottom:0;" onclick="addFakeMsg('right')">दाएं (मेरा) ➡️</button>
     </div>
+
+    <button class="action-btn" style="background:#25D366;" onclick="generateFakeChat()"><i class="fas fa-magic"></i> चैट बनाएं (Generate)</button>
+    
+    <!-- Preview Area -->
+    <div id="fakeChatPreview" style="display:none; margin-top:15px;"></div>
+    <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()"><i class="fas fa-download"></i> स्क्रीनशॉट डाउनलोड करें</button>
+</div>
 
     <div class="panel" id="videoPanel">
         <div class="panel-head"><button onclick="closePanel('videoPanel')"><i class="fas fa-arrow-left"></i></button><h3>Video Calling</h3></div>
