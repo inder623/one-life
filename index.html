@@ -582,7 +582,7 @@ window.askAI = async function() {
     try {
         let res;
         for (let i = 0; i < 3; i++) {
-           res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(input)}?model=openai/gpt-6-luna`);
+           res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(input)}?model=openai`);
             if (res.ok) break;
             await new Promise(r => setTimeout(r, 3000)); // 3 सेकंड रुकें
         }
